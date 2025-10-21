@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import { Button, StyleSheet, Text, View } from 'react-native';
-import { useCameraDevice, useCameraPermission, Camera } from 'react-native-vision-camera';
+import { useCameraDevice, useCameraPermission, Camera, useFrameProcessor } from 'react-native-vision-camera';
 
 export default function App() {
   const device = useCameraDevice('back')
@@ -26,9 +26,14 @@ export default function App() {
 
   if (device == null) return <View><Text>No device</Text></View>;
 
+  const frameProcessor = useFrameProcessor((frame) => {
+    'worklet'
+    console.log(`Frame: ${frame.width}x${frame.height} (${frame.pixelFormat})`)
+  }, [])
+
   return (
     <View style={{ flex: 1 }}>
-      <Camera style={StyleSheet.absoluteFill} device={device} isActive={true} />
+      <Camera style={StyleSheet.absoluteFill} device={device} isActive={true} frameProcessor={frameProcessor} />
       <StatusBar style="auto" />
     </View>
   );
